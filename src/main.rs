@@ -1,6 +1,7 @@
 use statrs::distribution::{ChiSquared, ContinuousCDF, Normal};
 
 mod geometry;
+mod input;
 mod types;
 
 use geo::{Point, Polygon};
