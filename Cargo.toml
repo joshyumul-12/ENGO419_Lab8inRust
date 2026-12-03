@@ -1,0 +1,10 @@
+[package]
+name = "ENGO419_Lab8inRust"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+geo = "0.34.0"
+nalgebra = "0.35.0"
+statrs = "0.19.1"
+
