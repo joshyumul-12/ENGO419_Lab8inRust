@@ -1,5 +1,12 @@
 use statrs::distribution::{ChiSquared, ContinuousCDF, Normal};
+
 mod geometry;
+mod types;
+
+use geo::{Point, Polygon};
+use geometry::{TANK_RADIUS, create_building, tank_center};
+use nalgebra::Vector2;
+use types::Station;
 
 fn main() {
     // Creating 2 distributions to extract stat values from
@@ -18,4 +25,33 @@ fn main() {
 
     println!("Chi95: {:.8}", chi95);
     println!("Delta0: {:.8}", delta_0);
+
+    let tank = tank_center();
+    let building = create_building();
+
+    let a = Station {
+        name: String::from("A"),
+        position: Vector2::new(800.0, 600.0),
+        fixed: true,
+    };
+
+    let b = Station {
+        name: String::from("B"),
+        position: Vector2::new(1200.0, 500.0),
+        fixed: true,
+    };
+
+    let p1 = Station {
+        name: String::from("P1"),
+        position: Vector2::new(1220.0, 1100.0),
+        fixed: false,
+    };
+
+    let p2 = Station {
+        name: String::from("P2"),
+        position: Vector2::new(820.0, 880.0),
+        fixed: false,
+    };
+
+    let mut stations: Vec<Station> = vec![a, b, p1, p2];
 }
