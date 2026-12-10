@@ -8,8 +8,10 @@ pub fn read_coordinates() -> Option<Vector2<f64>> {
 
         io::stdout().flush().expect("Failed to flush stdout");
 
+        // variable to hold user input
         let mut input: String = String::new();
 
+        // .read_line() returns Result<usize, std::io::Error>
         let bytes_read: usize = match io::stdin().read_line(&mut input) {
             Ok(bytes) => bytes,
             Err(error) => {
