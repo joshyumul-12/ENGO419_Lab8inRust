@@ -12,8 +12,10 @@ pub fn read_coordinates() -> Option<Vector2<f64>> {
         let mut input: String = String::new();
 
         // .read_line() returns Result<usize, std::io::Error>
+        // it stores the number of bytes read
+        // .read_line(&mut input) mutably accesses input, and appends the terminal input to it
         let bytes_read: usize = match io::stdin().read_line(&mut input) {
-            Ok(bytes) => bytes,
+            Ok(bytes) => bytes, // bytes == bytes_read which is of usize type
             Err(error) => {
                 eprintln!("Input error: {}", error);
                 return None;
@@ -36,10 +38,21 @@ pub fn read_coordinates() -> Option<Vector2<f64>> {
         }
 
         // Convert strings into f64
+        // let x: f64 = match values[0].parse::<f64>() {
+        //     Ok(value) => value,
+        //     Err(_) => {
+        //         println!("Invalid X-coordinate");
+        //         continue;
+        //     }
+        // };
         let x: f64 = match values[0].parse::<f64>() {
-            Ok(value) => value,
+            Ok(value) if (750.0..=1700.0).contains(&value) => value,
+            Ok(_) => {
+                println!("X-coordinate is outside permitted range.");
+                continue;
+            }
             Err(_) => {
-                println!("Invalid X-coordinate");
+                println!("Invalid X-coordinate.");
                 continue;
             }
         };
