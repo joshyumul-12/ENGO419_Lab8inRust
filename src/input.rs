@@ -57,10 +57,21 @@ pub fn read_coordinates() -> Option<Vector2<f64>> {
             }
         };
 
+        // let y: f64 = match values[1].parse::<f64>() {
+        //     Ok(value) => value,
+        //     Err(_) => {
+        //         println!("Invalid Y-coordinate");
+        //         continue;
+        //     }
+        // };
         let y: f64 = match values[1].parse::<f64>() {
-            Ok(value) => value,
+            Ok(value) if (300.0..=1200.0).contains(&value) => value,
+            Ok(_) => {
+                println!("X-coordinate is outside permitted range.");
+                continue;
+            }
             Err(_) => {
-                println!("Invalid Y-coordinate");
+                println!("Invalid X-coordinate.");
                 continue;
             }
         };
