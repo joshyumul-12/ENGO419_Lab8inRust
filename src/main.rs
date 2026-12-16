@@ -3,9 +3,10 @@ use statrs::distribution::{ChiSquared, ContinuousCDF, Normal};
 mod geometry;
 mod input;
 mod types;
+mod network;
 
 use geo::{Point, Polygon};
-use geometry::{TANK_RADIUS, create_building, tank_center};
+use geometry::{TANK_RADIUS, create_building, TANK_CENTER};
 use nalgebra::Vector2;
 use types::Station;
 
@@ -27,7 +28,7 @@ fn main() {
     println!("Chi95: {:.8}", chi95);
     println!("Delta0: {:.8}", delta_0);
 
-    let tank = tank_center();
+    let tank = TANK_CENTER;
     let building = create_building();
 
     let a = Station {
@@ -54,5 +55,21 @@ fn main() {
         fixed: false,
     };
 
-    let mut stations: Vec<Station> = vec![a, b, p1, p2];
+    let stations: Vec<Station> = vec![a, b, p1, p2];
+
+    let observations = match network::build_observation(&stations, &building){
+        Ok(observation) => observation,
+        Err(error) => {
+            eprintln!("Failed to build observations: {error}");
+            return;
+        }
+    };
+
+    println!("Number of observations: {}", observations.len());
+
+    // Preliminary network has been created
+
+
+
+
 }

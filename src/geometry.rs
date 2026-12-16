@@ -21,10 +21,13 @@ pub fn create_building() -> Polygon<f64> {
 
 
 pub fn visible(a: Point<f64>, b: Point<f64>, building: &Polygon<f64>) -> bool {
+    // creates a finite line segment from start: a and end: b
     let sightline: Line = Line::new(a, b);
 
+    // computes min distance of sightline from TANK_CENTER 
     let tank_distance = Euclidean.distance(&TANK_CENTER, &sightline);
 
+    // checks if sightline crosses building polygon
     let crosses_building = sightline.relate(building).is_crosses();
 
     // no ; means this function returns whatever this last line is
