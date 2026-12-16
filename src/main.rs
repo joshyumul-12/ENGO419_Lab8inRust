@@ -2,11 +2,12 @@ use statrs::distribution::{ChiSquared, ContinuousCDF, Normal};
 
 mod geometry;
 mod input;
-mod types;
 mod network;
+mod quality;
+mod types;
 
 use geo::{Point, Polygon};
-use geometry::{TANK_RADIUS, create_building, TANK_CENTER};
+use geometry::{TANK_CENTER, TANK_RADIUS, create_building};
 use nalgebra::Vector2;
 use types::Station;
 
@@ -57,19 +58,49 @@ fn main() {
 
     let stations: Vec<Station> = vec![a, b, p1, p2];
 
-    let observations = match network::build_observation(&stations, &building){
-        Ok(observation) => observation,
+    let analysis = match network::analyze(&stations, &building, 1) {
+        Ok(result) => result,
         Err(error) => {
-            eprintln!("Failed to build observations: {error}");
+            eprintln!("Network analysis failed: {error}");
             return;
         }
     };
 
-    println!("Number of observations: {}", observations.len());
+    println!("Number of observations: {}", analysis.observations.len());
+    println!("Design matrix:\n{}", analysis.design_matrix);
+    println!("Weight matrix:\n{}", analysis.weight_matrix);
+    println!("Covariance matrix:\n{}", analysis.covariance);
+    // Preliminary network analysis
 
-    // Preliminary network has been created
+    for i in 2..stations.len() {
+        let covariance = quality::point_covariance(&analysis.covariance, i)
+            .expect("Failed to extract point covariance");
 
+        let ellipse = quality::confidence_ellipse(&covariance, chi95)
+            .expect("Failed to compute confidence ellipse");
 
+        println!("\nStation: {}", stations[i].name);
+        println!("\nSemi-major: {:.3} mm", ellipse.semi_major * 1000.0);
+        println!("\nSemi-minor: {:.3}", ellipse.semi_minor * 1000.0);
+        println!("\nAzimuth: {:.3} degrees", ellipse.azimuth_deg);
+    }
 
+    let residual_covariance = quality::residual_covariance(&analysis);
+    let redundancy = quality::redundancy_numbers(&analysis, &residual_covariance);
 
+    println!("Redundancy numbers: {}", redundancy);
+    println!("Total redundancy: {}", redundancy.sum());
+
+    let mdb = quality::minimum_detectable_blunders(&analysis, &redundancy, delta_0)
+        .expect("Failed to compute MDBs");
+
+    println!("MDBs: {}", mdb);
+
+    let p1_covariance = quality::point_covariance(&analysis.covariance, 2)
+        .expect("Failed to extract P1 covariance");
+    let p2_covariance =
+        quality::point_covariance(&analysis.covariance, 3).expect("Failed to expect P2 covariance");
+
+    println!("P1 covariance:\n{}", p1_covariance);
+    println!("P2 covariance:\n{}", p2_covariance);
 }
